@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZannAmaninAkun — Pusat Keamanan Akun Game</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cyber: {
+              bg: '#080808',
+              surface: '#121217',
+              card: '#16161C',
+              border: '#272732',
+              red: '#DC2626',
+              crimson: '#E11D48',
+              redSoft: '#FB7185',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth Theme Transitions */
+    * {
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.2s ease;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #DC2626; border-radius: 999px; }
+
+    /* Loading Overlay Animation */
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      50% { transform: scale(1.08); opacity: 0.4; }
+      100% { transform: scale(0.85); opacity: 0.9; }
+    }
+    .pulse-ring { animation: pulseRing 1.4s ease-in-out infinite; }
+
+    /* Page Fade In */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.28s ease-out forwards; }
+
+    /* Hide scrollbar for horizontal chips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Subtle cyber grid background */
+    .dark .cyber-grid {
+      background-image: linear-gradient(to right, rgba(220,38,38,0.04) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(220,38,38,0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .cyber-grid {
+      background-image: linear-gradient(to right, rgba(220,38,38,0.05) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(220,38,38,0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Safe area bottom padding for mobile tab bar */
+    body { padding-bottom: 72px; }
+    @media (min-width: 1024px) { body { padding-bottom: 0; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#080808] dark:text-slate-100 font-sans antialiased min-h-screen overflow-x-hidden cyber-grid">
+
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#080808] text-white transition-opacity duration-500">
+    <div class="relative flex items-center justify-center mb-5">
+      <div class="w-24 h-24 rounded-full border-2 border-red-600/40 pulse-ring"></div>
+      <div class="absolute w-16 h-16 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center shadow-lg shadow-red-600/40">
+        <svg class="w-9 h-9 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+          <rect x="9" y="11" width="6" height="5" rx="1" fill="currentColor" stroke="none"/>
+          <path d="M10 11V9a2 2 0 1 1 4 0v2"/>
+        </svg>
+      </div>
+    </div>
+    <h1 class="font-display font-bold text-2xl tracking-tight">Zann<span class="text-red-500">Amanin</span>Akun</h1>
+    <p class="text-xs text-slate-400 mt-1 tracking-widest uppercase">Memuat Auto Verifikasi & Pusat Keamanan...</p>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed top-20 right-4 z-[95] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- DETAIL TUTORIAL MODAL -->
+  <div id="detail-modal-overlay" onclick="closeDetailModal()" class="fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-6">
+    <div id="detail-modal-content" onclick="event.stopPropagation()" class="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#121217] border border-slate-200 dark:border-cyber-border rounded-3xl p-5 sm:p-7 shadow-2xl animate-fade-up">
+      <!-- Dynamic modal content injected by JS -->
+    </div>
+  </div>
+
+  <!-- TOP HEADER / NAVBAR -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-white/90 dark:bg-[#080808]/90 border-b border-slate-200 dark:border-cyber-border">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Logo & Mobile Menu Trigger -->
+      <div class="flex items-center gap-2.5">
+        <button id="mobile-menu-btn" onclick="toggleMobileDrawer()" class="lg:hidden p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-cyber-card" aria-label="Buka Menu">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        <button onclick="navigate('beranda')" class="flex items-center gap-2 text-left group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center shadow-md shadow-red-600/30 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+              <path d="M9.5 12l1.8 1.8 3.5-3.6"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span class="font-display font-bold text-base sm:text-lg tracking-tight block">Zann<span class="text-red-600 dark:text-red-500">Amanin</span>Akun</span>
+            <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium hidden sm:block">Auto Verifikasi & Keamanan Akun</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav id="desktop-nav" class="hidden lg:flex items-center gap-1 overflow-x-auto no-scrollbar"></nav>
+
+      <!-- Actions: Theme Toggle + ZannAI CTA -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2.5 rounded-xl border border-slate-200 dark:border-cyber-border bg-slate-100 dark:bg-cyber-card text-slate-700 dark:text-amber-300 hover:border-red-500 flex items-center gap-1.5 text-xs font-semibold" title="Ganti Tema">
+          <i id="theme-icon" class="fa-solid fa-sun"></i>
+          <span id="theme-label" class="hidden sm:inline">Light</span>
+        </button>
+        <button onclick="navigate('zannai')" class="px-3 py-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-red-600/25 flex items-center gap-1.5">
+          <i class="fa-solid fa-robot"></i>
+          <span class="hidden sm:inline">ZannAI</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OUT DRAWER -->
+  <div id="mobile-drawer-overlay" onclick="toggleMobileDrawer()" class="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 z-[70] w-72 bg-white dark:bg-[#121217] border-r border-slate-200 dark:border-cyber-border transform -translate-x-full transition-transform duration-300 lg:hidden flex flex-col">
+    <div class="p-4 border-b border-slate-200 dark:border-cyber-border flex items-center justify-between">
+      <span class="font-display font-bold text-lg">Zann<span class="text-red-500">Amanin</span>Akun</span>
+      <button onclick="toggleMobileDrawer()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-cyber-card">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+    <nav id="mobile-drawer-nav" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+    <div class="p-4 border-t border-slate-200 dark:border-cyber-border text-xs text-slate-500 dark:text-slate-400">
+      <i class="fa-solid fa-shield-halved text-red-500 mr-1"></i> Tidak pernah meminta password / OTP.
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main id="app-content" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8 min-h-[75vh]"></main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200 dark:border-cyber-border bg-white dark:bg-[#0D0D12] mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-shield-halved text-red-500"></i>
+        <span><strong class="text-slate-800 dark:text-white">ZannAmaninAkun</strong> — Edukasi Keamanan & Auto Verifikasi Tutorial</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button onclick="navigate('pusat-keamanan')" class="hover:text-red-500">Pusat Keamanan</button>
+        <button onclick="navigate('cek-keamanan')" class="hover:text-red-500">Cek Keamanan</button>
+        <button onclick="navigate('tentang')" class="hover:text-red-500">Privasi & Tentang</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MOBILE BOTTOM TAB BAR -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#121217]/95 backdrop-blur-md border-t border-slate-200 dark:border-cyber-border grid grid-cols-5 h-16">
+    <button onclick="navigate('beranda')" data-bottom-nav="beranda" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-semibold">
+      <i class="fa-solid fa-house text-base"></i><span>Beranda</span>
+    </button>
+    <button onclick="navigate('mlbb')" data-bottom-nav="mlbb" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-semibold">
+      <i class="fa-solid fa-shield text-base"></i><span>MLBB</span>
+    </button>
+    <button onclick="navigate('zannai')" data-bottom-nav="zannai" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-semibold">
+      <div class="w-9 h-9 -mt-4 rounded-full bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-lg shadow-red-600/40 border-2 border-white dark:border-[#121217]">
+        <i class="fa-solid fa-robot text-sm"></i>
+      </div>
+      <span class="-mt-0.5 text-red-500 font-bold">ZannAI</span>
+    </button>
+    <button onclick="navigate('ff')" data-bottom-nav="ff" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-semibold">
+      <i class="fa-solid fa-fire text-base"></i><span>FF</span>
+    </button>
+    <button onclick="navigate('cek-keamanan')" data-bottom-nav="cek-keamanan" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-semibold">
+      <i class="fa-solid fa-list-check text-base"></i><span>Cek</span>
+    </button>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. DATABASE & KONFIGURASI NAVIGASI (EXACT URLs — NO FABRICATED NAMES)
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'beranda', label: 'Beranda', icon: 'fa-house' },
+      { id: 'mlbb', label: 'Mobile Legends', icon: 'fa-shield-halved' },
+      { id: 'ff', label: 'Free Fire', icon: 'fa-fire' },
+      { id: 'roblox', label: 'Roblox', icon: 'fa-cube' },
+      { id: 'game-lainnya', label: 'Game Lainnya', icon: 'fa-gamepad' },
+      { id: 'zannai', label: 'ZannAI', icon: 'fa-robot' },
+      { id: 'pusat-keamanan', label: 'Pusat Keamanan', icon: 'fa-book-shield' },
+      { id: 'cek-keamanan', label: 'Cek Keamanan', icon: 'fa-list-check' },
+      { id: 'admin', label: 'Admin', icon: 'fa-user-shield' },
+      { id: 'tentang', label: 'Tentang Kami', icon: 'fa-circle-info' },
+    ];
+
+    const BASE_TUTORIALS = [
+      // --- A. FREE FIRE (6) ---
+      {
+        id: 'ff-1', game: 'Free Fire', gameSlug: 'ff',
+        title: 'Cara mengamankan akun FF Part 1',
+        videoContent: 'Part1: https://vt.tiktok.com/ZSGQ2gKUk/',
+        url: 'https://vt.tiktok.com/ZSGQ2gKUk/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan akun',
+        problemHelped: 'Pengambilalihan akun & proteksi login dasar Free Fire',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: true, isLatest: true,
+        warning: 'Jangan pernah membagikan kode OTP atau password email kepada siapapun.'
+      },
+      {
+        id: 'ff-2', game: 'Free Fire', gameSlug: 'ff',
+        title: 'Family Link Part 2',
+        videoContent: 'Part2 familly link: https://vt.tiktok.com/ZSGQ269tK/',
+        url: 'https://vt.tiktok.com/ZSGQ269tK/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan email',
+        problemHelped: 'Kontrol tambahan akun Google yang tertaut ke Free Fire',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: true, isLatest: true,
+        warning: 'Pastikan Anda memahami kontrol Family Link agar tidak terkunci dari akun sendiri.'
+      },
+      {
+        id: 'ff-3', game: 'Free Fire', gameSlug: 'ff',
+        title: 'Bind Kos',
+        videoContent: 'Bindkos: https://vt.tiktok.com/ZSGQBpCTg/',
+        url: 'https://vt.tiktok.com/ZSGQBpCTg/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan metode login',
+        problemHelped: 'Pemeriksaan status bind kosong pada akun Free Fire',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: false,
+        warning: 'Selalu gunakan email dan nomor HP milik pribadi yang aktif.'
+      },
+      {
+        id: 'ff-4', game: 'Free Fire', gameSlug: 'ff',
+        title: 'Perbedaan Bind Kos dan Aktif',
+        videoContent: 'Per bedaan bind kos/aktif: https://vt.tiktok.com/ZSGQB5aGw',
+        url: 'https://vt.tiktok.com/ZSGQB5aGw',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan metode login',
+        problemHelped: 'Memahami perbedaan risiko antara bind kosong dan bind aktif',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: false,
+        warning: 'Hindari transaksi akun tidak resmi karena rawan penipuan dan banned.'
+      },
+      {
+        id: 'ff-5', game: 'Free Fire', gameSlug: 'ff',
+        title: 'Anti HB metode Rebind',
+        videoContent: 'Anti hb metode rebin: https://vt.tiktok.com/ZSGQBaT7b/',
+        url: 'https://vt.tiktok.com/ZSGQBaT7b/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengurangi risiko pengambilalihan akun',
+        problemHelped: 'Pencegahan Hack Back (HB) melalui pengaturan ulang bind',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: true, isLatest: false,
+        warning: 'Lakukan hanya pada akun milik pribadi dan patuhi ketentuan resmi Garena.'
+      },
+      {
+        id: 'ff-6', game: 'Free Fire', gameSlug: 'ff',
+        title: 'Tutorial mengamankan stok akun seperti stok pribadi',
+        videoContent: 'Tutor aman in stok akun seperti stok pribadi: https://vt.tiktok.com/ZSGQUoEvf/',
+        url: 'https://vt.tiktok.com/ZSGQUoEvf/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan akun dari akses tidak sah',
+        problemHelped: 'Pengelolaan keamanan berlapis untuk beberapa akun sekaligus',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: true,
+        warning: 'Gunakan password berbeda untuk setiap akun dan aktifkan 2FA.'
+      },
+
+      // --- B. MOBILE LEGENDS (17) ---
+      {
+        id: 'ml-1', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Amanin akun dari 0–99% aman',
+        videoContent: 'Aman in akun dari 0-99% aman: https://vt.tiktok.com/ZSGQyQsVx/',
+        url: 'https://vt.tiktok.com/ZSGQyQsVx/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan akun',
+        problemHelped: 'Langkah pengamanan bertahap akun MLBB dari awal',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: true, isLatest: true,
+        warning: 'Tidak ada tutorial yang menjamin akun 100% kebal jika OTP dibagikan.'
+      },
+      {
+        id: 'ml-2', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Amanin akun kurang dari 1 menit',
+        videoContent: 'Aman in akun kurang dari 1 mnt: https://vt.tiktok.com/ZSGQyVsMS/',
+        url: 'https://vt.tiktok.com/ZSGQyVsMS/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan akun',
+        problemHelped: 'Pemeriksaan cepat celah keamanan utama akun MLBB',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: true, isLatest: false,
+        warning: 'Tetap lakukan pengecekan menyeluruh di Pusat Keamanan.'
+      },
+      {
+        id: 'ml-3', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Cara amanin akun',
+        videoContent: 'Cara aman in: https://vt.tiktok.com/ZSGQy4KS2/',
+        url: 'https://vt.tiktok.com/ZSGQy4KS2/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan akun',
+        problemHelped: 'Panduan dasar proteksi akun Mobile Legends',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: false,
+        warning: 'Pastikan hanya mengakses pengaturan resmi di dalam aplikasi Mobile Legends.'
+      },
+      {
+        id: 'ml-4', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Cara amanin akun monsep KGM / min flat',
+        videoContent: 'Cara aman in akun monsep kgm/min flat: https://vt.tiktok.com/ZSGQyCKGD/',
+        url: 'https://vt.tiktok.com/ZSGQyCKGD/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengurangi risiko pengambilalihan akun',
+        problemHelped: 'Pengamanan akun MLBB kondisi monsep KGM / min flat',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: false,
+        warning: 'Waspadai link phishing yang mengatasnamakan Moonton.'
+      },
+      {
+        id: 'ml-5', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'All Kos Mail Moonton',
+        videoContent: 'All kos mail moonton: https://vt.tiktok.com/ZSGQyCguq/',
+        url: 'https://vt.tiktok.com/ZSGQyCguq/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan email',
+        problemHelped: 'Memahami kondisi bind email Moonton',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: false,
+        warning: 'Gunakan email pribadi yang sudah mengaktifkan verifikasi 2 langkah (2FA).'
+      },
+      {
+        id: 'ml-6', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Amanin akun versi Lakasud',
+        videoContent: 'Aman in akun versi lakasud: https://vt.tiktok.com/ZSGQyWds2/',
+        url: 'https://vt.tiktok.com/ZSGQyWds2/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan akun',
+        problemHelped: 'Alternatif langkah pengamanan akun MLBB (disebut versi Lakasud di judul)',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Nama kreator asli belum terverifikasi.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: false,
+        warning: 'Selalu verifikasi isi tutorial dan hindari metode ilegal.'
+      },
+      {
+        id: 'ml-7', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Amanin akun dan logout perangkat asing',
+        videoContent: 'Aman in dan log out perangkat asing: https://vt.tiktok.com/ZSGQfLoS5/',
+        url: 'https://vt.tiktok.com/ZSGQfLoS5/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengeluarkan perangkat asing',
+        problemHelped: 'Menghentikan akses tidak dikenal dari HP atau perangkat lain',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: true, isLatest: true,
+        warning: 'Segera ganti password setelah melakukan logout semua perangkat.'
+      },
+      {
+        id: 'ml-8', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Cara amanin akun No KGM',
+        videoContent: 'Cara aman in akun no kgm: https://vt.tiktok.com/ZSGQfSAqf/',
+        url: 'https://vt.tiktok.com/ZSGQfSAqf/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan akun',
+        problemHelped: 'Pengamanan akun Mobile Legends dengan kondisi No KGM',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: false,
+        warning: 'Jangan bagikan informasi akun rahasia kepada siapapun.'
+      },
+      {
+        id: 'ml-9', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Amanin akun versi Zenvan',
+        videoContent: 'Aman in akun versi zenvan: https://vt.tiktok.com/ZSGQfRmeP/',
+        url: 'https://vt.tiktok.com/ZSGQfRmeP/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan akun',
+        problemHelped: 'Referensi pengamanan akun MLBB (disebut versi Zenvan di judul)',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Nama kreator asli belum terverifikasi.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: false,
+        warning: 'Pastikan hanya mengamankan akun milik sendiri.'
+      },
+      {
+        id: 'ml-10', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Amanin akun versi Jenn',
+        videoContent: 'Aman in akun versi jenn: https://vt.tiktok.com/ZSGQfrrxN/',
+        url: 'https://vt.tiktok.com/ZSGQfrrxN/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan akun',
+        problemHelped: 'Referensi pengamanan akun MLBB (disebut versi Jenn di judul)',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Nama kreator asli belum terverifikasi.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: false,
+        warning: 'Tetap utamakan fitur keamanan resmi dari Moonton.'
+      },
+      {
+        id: 'ml-11', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Fitur keamanan akun',
+        videoContent: 'Fitur ke amanan an: https://vt.tiktok.com/ZSGQfd64e/',
+        url: 'https://vt.tiktok.com/ZSGQfd64e/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengaktifkan keamanan tambahan',
+        problemHelped: 'Memaksimalkan fitur keamanan bawaan di pengaturan akun MLBB',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: true, isLatest: true,
+        warning: 'Aktifkan seluruh fitur keamanan resmi di menu Akun MLBB.'
+      },
+      {
+        id: 'ml-12', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Versi Jek',
+        videoContent: 'Versi jek: https://vt.tiktok.com/ZSGQfrwU7/',
+        url: 'https://vt.tiktok.com/ZSGQfrwU7/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan akun',
+        problemHelped: 'Alternatif tutorial pengamanan MLBB (disebut versi Jek di judul)',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Nama kreator asli belum terverifikasi.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: false,
+        warning: 'Jangan tergiur joki amanin akun yang meminta OTP.'
+      },
+      {
+        id: 'ml-13', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Cara cek akun yang sering di-HB dan yang tidak',
+        videoContent: 'Cara cek akun yg sering di hb dan yg kagak: https://vt.tiktok.com/ZSGQfGwdB/',
+        url: 'https://vt.tiktok.com/ZSGQfGwdB/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Memeriksa aktivitas mencurigakan',
+        problemHelped: 'Mengenali tanda-tanda akun MLBB yang rentan terkena Hack Back (HB)',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: true, isLatest: false,
+        warning: 'Jangan login ke situs pihak ketiga untuk mengecek akun.'
+      },
+      {
+        id: 'ml-14', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Ciri-ciri akun yang berpotensi di-HB via VS Moonton',
+        videoContent: 'Ciri ciri akun yg bklan di hb via vs moonton: https://vt.tiktok.com/ZSGQfq8v6/',
+        url: 'https://vt.tiktok.com/ZSGQfq8v6/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Memeriksa aktivitas mencurigakan',
+        problemHelped: 'Mengantisipasi celah verifikasi sekunder (VS) Moonton',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: true,
+        warning: 'Lindungi email pemulihan dan jangan pernah membagikan kode verifikasi.'
+      },
+      {
+        id: 'ml-15', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Cara logout perangkat khusus akun No KGM',
+        videoContent: 'Cara log out in device khusus akun no kgm: https://vt.tiktok.com/ZSGQ4bwvb/',
+        url: 'https://vt.tiktok.com/ZSGQ4bwvb/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengeluarkan perangkat asing',
+        problemHelped: 'Mengeluarkan perangkat asing khusus akun MLBB No KGM',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: false,
+        warning: 'Pastikan segera mengganti password setelah melakukan logout perangkat asing.'
+      },
+      {
+        id: 'ml-16', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Agar tidak terkena KGM',
+        videoContent: 'Agar tidak terkena kgm: https://vt.tiktok.com/ZSGQf5RjD/',
+        url: 'https://vt.tiktok.com/ZSGQf5RjD/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengurangi risiko pengambilalihan akun',
+        problemHelped: 'Pencegahan kendala KGM pada akun Mobile Legends',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: false,
+        warning: 'Pastikan data pemulihan akun Anda lengkap dan valid.'
+      },
+      {
+        id: 'ml-17', game: 'Mobile Legends', gameSlug: 'mlbb',
+        title: 'Lakukan ini jika akun terkena hack',
+        videoContent: 'Lakukan ini kalo kalian di hack: https://vt.tiktok.com/ZSGQPLs2U/',
+        url: 'https://vt.tiktok.com/ZSGQPLs2U/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Memulihkan akun yang diretas',
+        problemHelped: 'Tindakan darurat ketika akun Mobile Legends terindikasi diretas',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Silakan tonton langsung melalui link asli.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: true, isLatest: true,
+        warning: 'Segera hubungi Customer Service resmi Moonton di dalam game.'
+      },
+
+      // --- C. ROBLOX (3) ---
+      {
+        id: 'rbx-1', game: 'Roblox', gameSlug: 'roblox',
+        title: 'Cara mengamankan akun Roblox versi Kaizo',
+        videoContent: 'Versi kaizo: https://vt.tiktok.com/ZSGQPNRXc/',
+        url: 'https://vt.tiktok.com/ZSGQPNRXc/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan akun',
+        problemHelped: 'Pengamanan akun Roblox dari peretasan dan pencurian cookie',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Nama kreator asli belum terverifikasi.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: true, isLatest: true,
+        warning: 'Jangan pernah membagikan file .ROBLOSECURITY / cookie login ke siapapun.'
+      },
+      {
+        id: 'rbx-2', game: 'Roblox', gameSlug: 'roblox',
+        title: 'Cara mengamankan akun Roblox versi Adad',
+        videoContent: 'Versi Adad: https://vt.tiktok.com/ZSGQPFjYY/',
+        url: 'https://vt.tiktok.com/ZSGQPFjYY/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan akun',
+        problemHelped: 'Panduan pengaturan keamanan akun Roblox',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Link identik dengan tutorial Danzz.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: false,
+        warning: 'LINK DUPLIKAT — Sama dengan tutorial Danzz. Belum dianggap dua sumber berbeda.'
+      },
+      {
+        id: 'rbx-3', game: 'Roblox', gameSlug: 'roblox',
+        title: 'Cara mengamankan akun Roblox versi Danzz',
+        videoContent: 'Versi danzz: https://vt.tiktok.com/ZSGQPFjYY/',
+        url: 'https://vt.tiktok.com/ZSGQPFjYY/',
+        sourceType: 'Komunitas', platform: 'TikTok',
+        creator: 'KREATOR BELUM DIKETAHUI',
+        useCategory: 'Mengamankan akun',
+        problemHelped: 'Panduan pengaturan keamanan akun Roblox',
+        summary: 'Isi video belum dapat diperiksa otomatis dari browser. Link identik dengan tutorial Adad.',
+        stepsVerified: false, stepsNote: 'Langkah-langkah belum dapat diperiksa otomatis dari browser.',
+        isPopular: false, isLatest: false,
+        warning: 'LINK DUPLIKAT — Sama dengan tutorial Adad. Belum dianggap dua sumber berbeda.'
+      },
+    ];
+
+    const CHECKLIST_ITEMS = [
+      { id: 'chk-pwd', label: 'Password sudah diganti', tip: 'Gunakan minimal 12 karakter kombinasi huruf besar, kecil, angka, dan simbol.' },
+      { id: 'chk-email', label: 'Email sudah diamankan', tip: 'Pastikan email utama tidak dipakai sembarangan dan memiliki password unik.' },
+      { id: 'chk-phone', label: 'Nomor HP masih aktif', tip: 'Nomor aktif sangat penting untuk menerima OTP dan pemulihan akun.' },
+      { id: 'chk-2fa', label: '2FA sudah aktif', tip: 'Aktifkan verifikasi dua langkah (Google Authenticator / Email / SMS).' },
+      { id: 'chk-logout', label: 'Perangkat asing sudah dikeluarkan', tip: 'Periksa daftar perangkat login di game maupun email, lalu logout yang asing.' },
+      { id: 'chk-session', label: 'Sesi login sudah diperiksa', tip: 'Pastikan tidak ada aplikasi pihak ketiga mencurigakan yang terhubung.' },
+      { id: 'chk-otp', label: 'Tidak membagikan OTP', tip: 'Pihak resmi game TIDAK PERNAH meminta kode OTP atau password Anda.' },
+      { id: 'chk-phish', label: 'Tidak menggunakan link mencurigakan', tip: 'Hindari situs diamond/robux gratis, script ilegal, dan link dari pesan asing.' },
+    ];
+
+    // =========================================================================
+    // 2. AUTO VERIFIKASI LINK ENGINE (REALISTIC, ANTI-FABRICATION)
+    // =========================================================================
+    const VERIFICATION_STORAGE_KEY = 'zaa_verification_cache_v1';
+    const CUSTOM_TUTORIALS_KEY = 'zaa_custom_tutorials_v1';
+    const ADMIN_SESSION_KEY = 'zaa_admin_session_v1';
+    const ADMIN_PASSCODE = 'ZannWok';
+
+    let verificationCache = {};
+    let customTutorials = [];
+    let isAdminAuthenticated = false;
+    let editingCustomId = null;
+    let isScanningAll = false;
+
+    function loadVerificationCache() {
+      try {
+        verificationCache = JSON.parse(localStorage.getItem(VERIFICATION_STORAGE_KEY) || '{}');
+      } catch {
+        verificationCache = {};
+      }
+      try {
+        const rawCustom = JSON.parse(localStorage.getItem(CUSTOM_TUTORIALS_KEY) || '[]');
+        customTutorials = Array.isArray(rawCustom) ? rawCustom : [];
+      } catch {
+        customTutorials = [];
+      }
+      try {
+        isAdminAuthenticated = localStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+      } catch {
+        isAdminAuthenticated = false;
+      }
+    }
+
+    function saveVerificationCache() {
+      try {
+        localStorage.setItem(VERIFICATION_STORAGE_KEY, JSON.stringify(verificationCache));
+      } catch {}
+    }
+
+    function saveCustomTutorials() {
+      try {
+        localStorage.setItem(CUSTOM_TUTORIALS_KEY, JSON.stringify(customTutorials));
+      } catch {}
+    }
+
+    function getSourceTutorials() {
+      return [...BASE_TUTORIALS, ...customTutorials];
+    }
+
+    function getAllowedDatabaseUrls() {
+      const urls = getSourceTutorials()
+        .map(t => (t.url || '').trim().replace(/\/+$/, '').toLowerCase())
+        .filter(Boolean);
+      return new Set(urls);
+    }
+
+    function formatTimestamp(iso) {
+      if (!iso) return 'Belum diperiksa';
+      try {
+        const d = new Date(iso);
+        return d.toLocaleString('id-ID', {
+          day: '2-digit', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        }) + ' WIB';
+      } catch {
+        return 'Belum diperiksa';
+      }
+    }
+
+    // Detect duplicate URLs across base + custom tutorials
+    function getDuplicateUrlSet() {
+      const counts = {};
+      getSourceTutorials().forEach(t => {
+        if (!t.url) return;
+        const norm = t.url.trim().replace(/\/+$/, '').toLowerCase();
+        counts[norm] = (counts[norm] || 0) + 1;
+      });
+      const dupes = new Set();
+      Object.entries(counts).forEach(([url, cnt]) => {
+        if (cnt > 1) dupes.add(url);
+      });
+      return dupes;
+    }
+
+    function isDuplicateUrl(url) {
+      if (!url) return false;
+      const norm = url.trim().replace(/\/+$/, '').toLowerCase();
+      return getDuplicateUrlSet().has(norm);
+    }
+
+    function isValidTikTokDomain(url) {
+      if (!url) return false;
+      try {
+        const parsed = new URL(url);
+        const host = parsed.hostname.toLowerCase();
+        return host === 'vt.tiktok.com' || host === 'tiktok.com' || host.endsWith('.tiktok.com');
+      } catch {
+        return false;
+      }
+    }
+
+    // Merge base/custom tutorial with live verification cache
+    function getEnrichedTutorial(t) {
+      const cached = verificationCache[t.id] || {};
+      const dup = isDuplicateUrl(t.url);
+
+      let defaultStatus = t.defaultStatus || 'LINK AKTIF — ISI BELUM DIPERIKSA';
+      if (!t.url) defaultStatus = 'BELUM ADA LINK';
+      else if (!isValidTikTokDomain(t.url)) defaultStatus = 'LINK TIDAK AKTIF';
+
+      return {
+        ...t,
+        isCustom: Boolean(t.isCustom),
+        videoContent: cached.videoContent || t.videoContent || (t.url ? `${t.title}: ${t.url}` : 'Belum ada isi video tercatat.'),
+        creator: cached.creator || t.creator || 'KREATOR BELUM DIKETAHUI',
+        fetchedTitle: cached.fetchedTitle || '',
+        status: cached.status || defaultStatus,
+        lastChecked: cached.lastChecked || t.lastChecked || null,
+        checkNote: cached.checkNote || (t.url
+          ? 'Format link TikTok valid. Isi video & kreator belum dapat dipastikan otomatis dari browser.'
+          : 'Belum ada link sumber yang tersedia.'),
+        isDuplicate: dup,
+        duplicateNote: dup ? 'LINK DUPLIKAT — URL ini digunakan di lebih dari satu entri.' : ''
+      };
+    }
+
+    function getAllTutorials() {
+      return getSourceTutorials().map(getEnrichedTutorial);
+    }
+
+    // Realistic browser-side auto-verification (NEVER fabricates creator or content)
+    async function verifySingleTutorial(id, showFeedback = true) {
+      const base = getSourceTutorials().find(x => x.id === id);
+      if (!base) return null;
+
+      const now = new Date().toISOString();
+
+      if (!base.url) {
+        verificationCache[id] = {
+          status: 'BELUM ADA LINK',
+          creator: base.creator || 'KREATOR BELUM DIKETAHUI',
+          fetchedTitle: '',
+          lastChecked: now,
+          checkNote: 'Belum ada link TikTok pada tutorial ini.'
+        };
+        saveVerificationCache();
+        if (showFeedback) showToast('Status: BELUM ADA LINK', 'info');
+        return verificationCache[id];
+      }
+
+      // 3. Honest live attempt via TikTok oEmbed API (never auto-promoting active URLs to TERVERIFIKASI)
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        const oembedUrl = `https://www.tiktok.com/oembed?url=${encodeURIComponent(base.url)}`;
+        const res = await fetch(oembedUrl, { signal: controller.signal });
+        clearTimeout(timer);
+
+        if (res.ok) {
+          const data = await res.json();
+          const authorName = data.author_name ? String(data.author_name).trim() : 'KREATOR BELUM DIKETAHUI';
+          const videoTitle = data.title ? String(data.title).trim() : '';
+
+          if (videoTitle) {
+            const combined = (videoTitle + ' ' + base.title + ' ' + base.game).toLowerCase();
+            const gameKeywords = base.gameSlug === 'mlbb'
+              ? ['ml', 'mlbb', 'mobile legend', 'moonton', 'kgm', 'hb', 'akun', 'aman']
+              : base.gameSlug === 'ff'
+                ? ['ff', 'free fire', 'epep', 'bind', 'rebind', 'family link', 'hb', 'akun']
+                : base.gameSlug === 'roblox'
+                  ? ['roblox', 'robux', '2fa', 'akun', 'aman']
+                  : ['akun', 'aman', '2fa', 'login', base.game.toLowerCase()];
+            const matchesCategory = gameKeywords.some(k => combined.includes(k));
+
+            verificationCache[id] = {
+              status: matchesCategory ? 'TERVERIFIKASI' : 'TIDAK SESUAI',
+              creator: authorName,
+              fetchedTitle: videoTitle,
+              lastChecked: now,
+              checkNote: matchesCategory
+                ? `Metadata oEmbed terakses & cocok dengan kategori ${base.game}: "${videoTitle}".`
+                : `Metadata oEmbed terakses ("${videoTitle}"), namun kurang cocok dengan kategori ${base.game}.`
+            };
+          } else {
+            verificationCache[id] = {
+              status: 'LINK AKTIF — ISI BELUM DIPERIKSA',
+              creator: authorName,
+              fetchedTitle: '',
+              lastChecked: now,
+              checkNote: 'URL aktif merespons oEmbed, tetapi judul/isi video belum tersedia untuk diperiksa.'
+            };
+          }
+          saveVerificationCache();
+          if (showFeedback) showToast(`Pemeriksaan selesai: ${verificationCache[id].status}`);
+          return verificationCache[id];
+        } else {
+          throw new Error('oEmbed status ' + res.status);
+        }
+      } catch (err) {
+        // Fallback reachability probe (no-cors) so active URLs remain LINK AKTIF — ISI BELUM DIPERIKSA
+        let reachable = true;
+        try {
+          const ctrl = new AbortController();
+          const tmr = setTimeout(() => ctrl.abort(), 3500);
+          await fetch(base.url, { mode: 'no-cors', signal: ctrl.signal });
+          clearTimeout(tmr);
+        } catch {
+          reachable = false;
+        }
+
+        verificationCache[id] = {
+          status: reachable ? 'LINK AKTIF — ISI BELUM DIPERIKSA' : 'LINK TIDAK AKTIF',
+          creator: base.creator || 'KREATOR BELUM DIKETAHUI',
+          fetchedTitle: '',
+          lastChecked: now,
+          checkNote: reachable
+            ? 'URL TikTok dapat dijangkau, namun isi video belum dapat diperiksa otomatis dari browser (CORS/redirect). Tidak ditandai TERVERIFIKASI.'
+            : 'URL tidak dapat dijangkau atau mengalami gangguan jaringan saat diperiksa dari browser.'
+        };
+        saveVerificationCache();
+        if (showFeedback) showToast(`Status: ${verificationCache[id].status}`, reachable ? 'info' : 'error');
+        return verificationCache[id];
+      }
+    }
+
+    function sanitizeZannAIUrls(text) {
+      if (!text) return '';
+      const allowed = getAllowedDatabaseUrls();
+      return String(text).replace(/https?:\/\/(?:vt\.)?tiktok\.com\/[^\s)>\]]+/gi, (match) => {
+        const norm = match.trim().replace(/\/+$/, '').toLowerCase();
+        return allowed.has(norm)
+          ? match
+          : '[LINK DIBLOKIR: tidak ada di database terverifikasi]';
+      });
+    }
+
+    function getTopicMatchLabel(t) {
+      if (t.status === 'TERVERIFIKASI') return 'COCOK — TERVERIFIKASI oEmbed';
+      if (t.status === 'TIDAK SESUAI') return 'PERLU CEK — TIDAK SESUAI';
+      if (t.status === 'BELUM ADA LINK') return 'BELUM ADA SUMBER';
+      return 'SESUAI DAFTAR — ISI BELUM DIPERIKSA';
+    }
+
+    async function runFullAutoVerification() {
+      if (isScanningAll) return;
+      isScanningAll = true;
+      showToast('Menjalankan Auto Verifikasi seluruh link...', 'info');
+      renderPage();
+
+      for (const t of getSourceTutorials()) {
+        await verifySingleTutorial(t.id, false);
+      }
+
+      isScanningAll = false;
+      localStorage.setItem('zaa_last_full_scan', new Date().toISOString());
+      showToast('Auto Verifikasi selesai! Semua tanggal telah diperbarui.');
+      renderPage();
+    }
+
+    // =========================================================================
+    // ADMIN PANEL ACTIONS (LOCAL FRONTEND AUTH — PASSWORD: ZannWok)
+    // =========================================================================
+    function loginAdmin(passcode) {
+      if (String(passcode || '').trim() === ADMIN_PASSCODE) {
+        isAdminAuthenticated = true;
+        try { localStorage.setItem(ADMIN_SESSION_KEY, 'true'); } catch {}
+        showToast('Mode Admin aktif (ZannWok).');
+        renderPage();
+      } else {
+        showToast('Password Admin salah.', 'error');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminAuthenticated = false;
+      editingCustomId = null;
+      try { localStorage.removeItem(ADMIN_SESSION_KEY); } catch {}
+      showToast('Keluar dari Mode Admin.', 'info');
+      renderPage();
+    }
+
+    function mapGameSlug(gameName) {
+      const g = String(gameName || '').toLowerCase();
+      if (g.includes('ml') || g.includes('mobile legend')) return 'mlbb';
+      if (g.includes('ff') || g.includes('free fire') || g.includes('epep')) return 'ff';
+      if (g.includes('roblox')) return 'roblox';
+      return 'other';
+    }
+
+    function saveCustomTutorialFromForm(event) {
+      event.preventDefault();
+      if (!isAdminAuthenticated) {
+        showToast('Silakan login Admin terlebih dahulu.', 'error');
+        return;
+      }
+
+      const gameInput = document.getElementById('admin-game').value.trim();
+      const titleInput = document.getElementById('admin-title').value.trim();
+      const urlInput = document.getElementById('admin-url').value.trim();
+      const videoContentInput = document.getElementById('admin-video-content').value.trim();
+      const creatorInput = document.getElementById('admin-creator').value.trim() || 'KREATOR BELUM DIKETAHUI';
+      const useCategoryInput = document.getElementById('admin-use').value.trim() || 'Mengamankan akun';
+      const statusInput = document.getElementById('admin-status').value;
+
+      if (!gameInput || !titleInput) {
+        showToast('Nama game dan judul tutorial wajib diisi.', 'error');
+        return;
+      }
+
+      const now = new Date().toISOString();
+      const slug = mapGameSlug(gameInput);
+      const computedVideoContent = videoContentInput || (urlInput ? `${titleInput}: ${urlInput}` : titleInput);
+
+      if (editingCustomId) {
+        customTutorials = customTutorials.map(item => item.id === editingCustomId ? {
+          ...item,
+          game: gameInput,
+          gameSlug: slug,
+          title: titleInput,
+          url: urlInput,
+          videoContent: computedVideoContent,
+          creator: creatorInput,
+          useCategory: useCategoryInput,
+          defaultStatus: statusInput,
+          lastChecked: now
+        } : item);
+
+        verificationCache[editingCustomId] = {
+          ...(verificationCache[editingCustomId] || {}),
+          status: statusInput,
+          creator: creatorInput,
+          videoContent: computedVideoContent,
+          lastChecked: now,
+          checkNote: `Diperbarui manual oleh Admin pada ${formatTimestamp(now)}.`
+        };
+        editingCustomId = null;
+        showToast('Tutorial custom berhasil diperbarui.');
+      } else {
+        const newId = 'custom-' + Date.now();
+        const entry = {
+          id: newId,
+          game: gameInput,
+          gameSlug: slug,
+          title: titleInput,
+          url: urlInput,
+          videoContent: computedVideoContent,
+          sourceType: 'Komunitas (Admin)',
+          platform: urlInput && isValidTikTokDomain(urlInput) ? 'TikTok' : 'Catatan Manual',
+          creator: creatorInput,
+          useCategory: useCategoryInput,
+          problemHelped: `Panduan ${gameInput}: ${titleInput}`,
+          summary: computedVideoContent,
+          stepsVerified: statusInput === 'TERVERIFIKASI',
+          stepsNote: 'Diinput melalui Panel Admin ZannWok.',
+          isPopular: false,
+          isLatest: true,
+          isCustom: true,
+          defaultStatus: statusInput,
+          lastChecked: now,
+          warning: 'Verifikasi ulang isi video dan pastikan tidak membagikan OTP atau password.'
+        };
+        customTutorials.unshift(entry);
+        verificationCache[newId] = {
+          status: statusInput,
+          creator: creatorInput,
+          videoContent: computedVideoContent,
+          lastChecked: now,
+          checkNote: `Ditambahkan & diverifikasi manual oleh Admin pada ${formatTimestamp(now)}.`
+        };
+        showToast('Tutorial baru ditambahkan & tersinkron ke ZannAI.');
+      }
+
+      saveCustomTutorials();
+      saveVerificationCache();
+      renderPage();
+    }
+
+    function setManualTutorialStatus(id, status) {
+      if (!isAdminAuthenticated) return;
+      const item = getSourceTutorials().find(x => x.id === id);
+      if (!item) return;
+      const now = new Date().toISOString();
+      verificationCache[id] = {
+        ...(verificationCache[id] || {}),
+        status,
+        creator: (verificationCache[id] && verificationCache[id].creator) || item.creator || 'KREATOR BELUM DIKETAHUI',
+        lastChecked: now,
+        checkNote: `Status manual diset ke "${status}" oleh Admin.`
+      };
+      if (item.isCustom) {
+        customTutorials = customTutorials.map(c => c.id === id ? { ...c, defaultStatus: status, lastChecked: now } : c);
+        saveCustomTutorials();
+      }
+      saveVerificationCache();
+      showToast(`Status "${item.title}" diubah menjadi ${status}.`);
+      renderPage();
+    }
+
+    function editCustomTutorial(id) {
+      const item = customTutorials.find(c => c.id === id);
+      if (!item) return;
+      editingCustomId = id;
+      renderPage();
+      const form = document.getElementById('admin-tutorial-form');
+      if (form) form.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelEditCustomTutorial() {
+      editingCustomId = null;
+      renderPage();
+    }
+
+    function deleteCustomTutorial(id) {
+      if (!isAdminAuthenticated) return;
+      customTutorials = customTutorials.filter(c => c.id !== id);
+      delete verificationCache[id];
+      if (editingCustomId === id) editingCustomId = null;
+      saveCustomTutorials();
+      saveVerificationCache();
+      showToast('Tutorial custom dihapus.', 'info');
+      renderPage();
+    }
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    let currentRoute = 'beranda';
+    let searchQuery = '';
+    let activeFilter = 'Semua';
+    let zannAIMessages = [
+      {
+        role: 'assistant',
+        text: 'Halo! Saya **ZannAI**, asisten keamanan akun game dengan sistem **Auto Verifikasi & Identitas Tutorial**.\n\nTanyakan apa saja tentang cara mengamankan akun MLBB, Free Fire, Roblox, PUBG Mobile, Genshin Impact, Minecraft, atau cara mengatasi akun terkena hack.\n\n*Catatan Privasi: Jangan pernah menuliskan password, OTP, atau email pribadi Anda di sini.*',
+        recommended: []
+      }
+    ];
+    let zannAILoading = false;
+
+    function initTheme() {
+      const saved = localStorage.getItem('zaa_theme');
+      const html = document.documentElement;
+      if (saved === 'light') html.classList.remove('dark');
+      else html.classList.add('dark');
+      updateThemeUI();
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('zaa_theme', isDark ? 'dark' : 'light');
+      updateThemeUI();
+      showToast(isDark ? 'Night Mode diaktifkan' : 'Light Mode diaktifkan', 'info');
+    }
+
+    function updateThemeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const icon = document.getElementById('theme-icon');
+      const label = document.getElementById('theme-label');
+      if (icon) icon.className = isDark ? 'fa-solid fa-sun text-amber-300' : 'fa-solid fa-moon text-slate-700';
+      if (label) label.textContent = isDark ? 'Light' : 'Night';
+    }
+
+    function getChecklistState() {
+      try { return JSON.parse(localStorage.getItem('zaa_checklist') || '{}'); }
+      catch { return {}; }
+    }
+
+    function toggleChecklistItem(id) {
+      const state = getChecklistState();
+      state[id] = !state[id];
+      localStorage.setItem('zaa_checklist', JSON.stringify(state));
+      renderPage();
+    }
+
+    function resetChecklist() {
+      localStorage.removeItem('zaa_checklist');
+      showToast('Checklist berhasil direset', 'info');
+      renderPage();
+    }
+
+    // =========================================================================
+    // 4. UTILITIES: TOAST, CLIPBOARD, OPEN URL & MODAL
+    // =========================================================================
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-600 text-white border-emerald-400'
+        : type === 'error'
+          ? 'bg-red-600 text-white border-red-400'
+          : 'bg-slate-800 text-white border-slate-600';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl flex items-center gap-2 animate-fade-up ${colors}`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-info'}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    function copyLink(url) {
+      if (!url) {
+        showToast('Belum ada link yang bisa disalin', 'error');
+        return;
+      }
+      const textarea = document.createElement('textarea');
+      textarea.value = url;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Link tutorial berhasil disalin!');
+      } catch (e) {
+        showToast('Gagal menyalin link', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function openTikTokUrl(event, url) {
+      if (!url) {
+        if (event) event.preventDefault();
+        showToast('Belum ada link untuk tutorial ini', 'error');
+        return false;
+      }
+      try {
+        const win = window.open(url, '_blank', 'noopener,noreferrer');
+        if (win) {
+          if (event) event.preventDefault();
+          return false;
+        }
+      } catch (e) {}
+      return true;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // Detail Modal Functions
+    function openDetailModal(id) {
+      const base = getSourceTutorials().find(x => x.id === id);
+      if (!base) return;
+      const t = getEnrichedTutorial(base);
+      const overlay = document.getElementById('detail-modal-overlay');
+      const content = document.getElementById('detail-modal-content');
+
+      content.innerHTML = `
+        <div class="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-slate-200 dark:border-cyber-border">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-2">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-600/10 text-red-600 dark:text-red-400 border border-red-500/20">${escapeHtml(t.game)}</span>
+              ${statusBadge(t.status)}
+              ${t.isDuplicate ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"><i class="fa-solid fa-copy"></i> LINK DUPLIKAT</span>` : ''}
+            </div>
+            <h2 class="font-display font-black text-xl leading-snug">${escapeHtml(t.title)}</h2>
+          </div>
+          <button onclick="closeDetailModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-cyber-card text-slate-500">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3 text-xs sm:text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-cyber-card border border-slate-200 dark:border-cyber-border">
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">Kreator</span>
+              <span class="font-semibold">${escapeHtml(t.creator)}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-cyber-card border border-slate-200 dark:border-cyber-border">
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">Sumber</span>
+              <span class="font-semibold">${escapeHtml(t.platform)} — ${escapeHtml(t.sourceType)}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-cyber-card border border-slate-200 dark:border-cyber-border">
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">Kegunaan</span>
+              <span class="font-semibold text-red-600 dark:text-red-400">${escapeHtml(t.useCategory)}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-cyber-card border border-slate-200 dark:border-cyber-border">
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">Tanggal Verifikasi Terakhir</span>
+              <span class="font-semibold">${escapeHtml(formatTimestamp(t.lastChecked))}</span>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-cyber-card border border-slate-200 dark:border-cyber-border">
+            <span class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Masalah yang Bisa Dibantu</span>
+            <p>${escapeHtml(t.problemHelped)}</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-red-600/5 dark:bg-red-600/10 border border-red-500/30">
+            <span class="text-[10px] font-bold uppercase text-red-600 dark:text-red-400 block mb-1">ISI VIDEO</span>
+            <p class="font-medium text-slate-800 dark:text-slate-100 break-words">${escapeHtml(t.videoContent)}</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-cyber-card border border-slate-200 dark:border-cyber-border flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase text-slate-400 block mb-0.5">Kesesuaian Topik</span>
+              <span class="font-semibold text-xs text-slate-800 dark:text-slate-200">${escapeHtml(getTopicMatchLabel(t))}</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-600/10 text-red-600 dark:text-red-400 border border-red-500/20">
+              <i class="fa-solid fa-bullseye mr-1"></i>${escapeHtml(t.game)}
+            </span>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-cyber-card border border-slate-200 dark:border-cyber-border">
+            <span class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Langkah-Langkah yang Diajarkan</span>
+            <p class="text-slate-600 dark:text-slate-300">${escapeHtml(t.stepsNote)}</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-xs">
+            <i class="fa-solid fa-robot mr-1"></i> <strong>Catatan Pemeriksaan Otomatis:</strong> ${escapeHtml(t.checkNote)}
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-xs">
+            <i class="fa-solid fa-triangle-exclamation mr-1"></i> <strong>Peringatan Keamanan:</strong> ${escapeHtml(t.warning)}
+          </div>
+
+          ${t.url ? `
+            <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#080808] border border-slate-200 dark:border-cyber-border break-all">
+              <span class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Link Asli</span>
+              <a href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" onclick="return openTikTokUrl(event, '${escapeHtml(t.url)}')" class="text-red-600 dark:text-red-400 hover:underline font-medium text-xs">${escapeHtml(t.url)}</a>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-200 dark:border-cyber-border flex flex-wrap items-center gap-2">
+          ${t.url ? `
+            <a href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" onclick="return openTikTokUrl(event, '${escapeHtml(t.url)}')" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 text-white text-xs font-bold text-center flex items-center justify-center gap-1.5">
+              <i class="fa-brands fa-tiktok"></i> TONTON VIDEO
+            </a>
+            <button type="button" onclick="copyLink('${escapeHtml(t.url)}')" class="py-2.5 px-4 rounded-xl border border-slate-300 dark:border-cyber-border text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> SALIN LINK
+            </button>
+          ` : ''}
+          <button type="button" onclick="recheckModalTutorial('${t.id}')" class="py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate"></i> Periksa Ulang Link Ini
+          </button>
+        </div>
+      `;
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    async function recheckModalTutorial(id) {
+      showToast('Memeriksa ulang link tutorial...', 'info');
+      await verifySingleTutorial(id, true);
+      openDetailModal(id);
+      renderPage();
+    }
+
+    function closeDetailModal() {
+      const overlay = document.getElementById('detail-modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION RENDERING
+    // =========================================================================
+    function renderNavs() {
+      const desktop = document.getElementById('desktop-nav');
+      const drawer = document.getElementById('mobile-drawer-nav');
+
+      desktop.innerHTML = NAV_ITEMS.map(item => `
+        <button onclick="navigate('${item.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+          currentRoute === item.id
+            ? 'bg-red-600 text-white shadow-sm shadow-red-600/30'
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-cyber-card hover:text-red-600 dark:hover:text-red-400'
+        }">
+          ${item.label}
+        </button>
+      `).join('');
+
+      drawer.innerHTML = NAV_ITEMS.map(item => `
+        <button onclick="navigate('${item.id}'); toggleMobileDrawer();" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left ${
+          currentRoute === item.id
+            ? 'bg-red-600 text-white'
+            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-cyber-card'
+        }">
+          <i class="fa-solid ${item.icon} w-5 text-center"></i>
+          <span>${item.label}</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+        const id = btn.getAttribute('data-bottom-nav');
+        if (id === 'zannai') return;
+        if (id === currentRoute) {
+          btn.classList.add('text-red-600', 'dark:text-red-500');
+          btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+        } else {
+          btn.classList.remove('text-red-600', 'dark:text-red-500');
+          btn.classList.add('text-slate-500', 'dark:text-slate-400');
+        }
+      });
+    }
+
+    function toggleMobileDrawer() {
+      const drawer = document.getElementById('mobile-drawer');
+      const overlay = document.getElementById('mobile-drawer-overlay');
+      const isOpen = !drawer.classList.contains('-translate-x-full');
+      if (isOpen) {
+        drawer.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      } else {
+        drawer.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      }
+    }
+
+    function navigate(route, prefillQuery = '') {
+      currentRoute = route;
+      renderNavs();
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (route === 'zannai' && prefillQuery) {
+        setTimeout(() => sendZannAI(prefillQuery), 150);
+      }
+    }
+
+    // =========================================================================
+    // 6. BADGES, TUTORIAL CARDS & SEARCH
+    // =========================================================================
+    function statusBadge(status) {
+      if (status === 'TERVERIFIKASI') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"><i class="fa-solid fa-circle-check"></i> TERVERIFIKASI</span>`;
+      }
+      if (status === 'TIDAK SESUAI') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30"><i class="fa-solid fa-triangle-exclamation"></i> TIDAK SESUAI</span>`;
+      }
+      if (status === 'LINK TIDAK AKTIF') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30"><i class="fa-solid fa-link-slash"></i> LINK TIDAK AKTIF</span>`;
+      }
+      if (status === 'BELUM ADA LINK') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/15 text-slate-600 dark:text-slate-300 border border-slate-400/30"><i class="fa-solid fa-ban"></i> BELUM ADA LINK</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"><i class="fa-solid fa-circle-exclamation"></i> LINK AKTIF — ISI BELUM DIPERIKSA</span>`;
+    }
+
+    function renderTutorialCard(t) {
+      const hasUrl = Boolean(t.url);
+      return `
+        <article class="bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border rounded-2xl p-4 sm:p-5 flex flex-col gap-3 shadow-sm hover:border-red-500/60 transition-all">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-600/10 text-red-600 dark:text-red-400 border border-red-500/20">${escapeHtml(t.game)}</span>
+              ${t.isDuplicate ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"><i class="fa-solid fa-copy mr-0.5"></i>DUPLIKAT</span>` : ''}
+            </div>
+            ${statusBadge(t.status)}
+          </div>
+
+          <h3 class="font-display font-bold text-base leading-snug">${escapeHtml(t.title)}</h3>
+
+          <!-- Full Identity Metadata Grid -->
+          <div class="text-[11px] space-y-1.5 bg-slate-50 dark:bg-[#0E0E13] border border-slate-200/70 dark:border-cyber-border rounded-xl p-3">
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-slate-500 dark:text-slate-400 w-20 shrink-0">KREATOR</span>
+              <span class="font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(t.creator)}</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-slate-500 dark:text-slate-400 w-20 shrink-0">SUMBER</span>
+              <span class="text-slate-700 dark:text-slate-300">${escapeHtml(t.platform)} (${escapeHtml(t.sourceType)})</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-slate-500 dark:text-slate-400 w-20 shrink-0">KEGUNAAN</span>
+              <span class="font-semibold text-red-600 dark:text-red-400">${escapeHtml(t.useCategory)}</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-slate-500 dark:text-slate-400 w-20 shrink-0">TOPIK</span>
+              <span class="font-semibold text-slate-700 dark:text-slate-300">${escapeHtml(getTopicMatchLabel(t))}</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-slate-500 dark:text-slate-400 w-20 shrink-0">ISI</span>
+              <span class="text-slate-600 dark:text-slate-400 line-clamp-2">${escapeHtml(t.summary)}</span>
+            </div>
+            <div class="flex items-start gap-2 pt-1 border-t border-slate-200/70 dark:border-cyber-border">
+              <span class="font-bold text-slate-500 dark:text-slate-400 w-20 shrink-0">CEK</span>
+              <span class="text-slate-500 dark:text-slate-400">${escapeHtml(formatTimestamp(t.lastChecked))}</span>
+            </div>
+          </div>
+
+          ${t.duplicateNote ? `
+            <div class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] font-semibold text-amber-700 dark:text-amber-300 flex items-start gap-2">
+              <i class="fa-solid fa-copy mt-0.5"></i>
+              <span>${escapeHtml(t.duplicateNote)}</span>
+            </div>
+          ` : ''}
+
+          <div class="mt-auto pt-1 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              ${hasUrl ? `
+                <a href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" onclick="return openTikTokUrl(event, '${escapeHtml(t.url)}')" class="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 shadow-sm shadow-red-600/20">
+                  <i class="fa-brands fa-tiktok"></i> BUKA VIDEO
+                </a>
+                <button type="button" onclick="copyLink('${escapeHtml(t.url)}')" class="py-2.5 px-3 rounded-xl border border-slate-300 dark:border-cyber-border bg-slate-100 dark:bg-[#121217] hover:border-red-500 text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1" title="Salin Link">
+                  <i class="fa-regular fa-copy"></i> SALIN LINK
+                </button>
+              ` : `
+                <button type="button" disabled class="flex-1 py-2.5 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold text-center flex items-center justify-center gap-1.5 cursor-not-allowed">
+                  <i class="fa-solid fa-ban"></i> BELUM ADA LINK
+                </button>
+              `}
+              <button type="button" onclick="openDetailModal('${t.id}')" class="py-2.5 px-3 rounded-xl border border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white text-xs font-bold flex items-center gap-1">
+                <i class="fa-solid fa-circle-info"></i> DETAIL
+              </button>
+            </div>
+            ${hasUrl ? `
+              <div class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#080808] border border-slate-200/70 dark:border-cyber-border flex items-center gap-1.5 text-[11px] overflow-hidden">
+                <i class="fa-solid fa-arrow-up-right-from-square text-red-500 shrink-0 text-[10px]"></i>
+                <a href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" onclick="return openTikTokUrl(event, '${escapeHtml(t.url)}')" class="text-red-600 dark:text-red-400 hover:underline truncate font-medium break-all" title="Ketuk atau tahan untuk membuka di aplikasi TikTok">
+                  ${escapeHtml(t.url)}
+                </a>
+              </div>
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    function filterTutorials(list) {
+      return list.filter(t => {
+        const q = searchQuery.trim().toLowerCase();
+        const matchesQuery = !q ||
+          t.title.toLowerCase().includes(q) ||
+          t.game.toLowerCase().includes(q) ||
+          t.creator.toLowerCase().includes(q) ||
+          t.useCategory.toLowerCase().includes(q) ||
+          t.problemHelped.toLowerCase().includes(q) ||
+          t.platform.toLowerCase().includes(q);
+
+        if (!matchesQuery) return false;
+        if (activeFilter === 'Semua') return true;
+        if (activeFilter === 'TikTok') return t.platform === 'TikTok';
+        if (activeFilter === 'Terverifikasi') return t.status === 'TERVERIFIKASI';
+        if (activeFilter === 'Belum Diperiksa') return t.status === 'LINK AKTIF — ISI BELUM DIPERIKSA';
+        if (activeFilter === 'Duplikat') return t.isDuplicate === true;
+        if (activeFilter === 'Belum Ada Link') return t.status === 'BELUM ADA LINK' || !t.url;
+        return true;
+      });
+    }
+
+    function renderAutoVerifyToolbar() {
+      const lastScan = localStorage.getItem('zaa_last_full_scan');
+      return `
+        <div class="mb-5 p-4 rounded-2xl bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5 text-xs">
+            <div class="w-9 h-9 rounded-xl bg-red-600/15 text-red-500 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-shield-check ${isScanningAll ? 'fa-beat' : ''}"></i>
+            </div>
+            <div>
+              <p class="font-bold text-slate-900 dark:text-white">Sistem Auto Verifikasi Tutorial Aktif</p>
+              <p class="text-slate-500 dark:text-slate-400">Pemeriksaan terakhir: <strong>${escapeHtml(formatTimestamp(lastScan))}</strong> • Tidak pernah mengarang kreator atau isi video.</p>
+            </div>
+          </div>
+          <button onclick="runFullAutoVerification()" ${isScanningAll ? 'disabled' : ''} class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-red-600 dark:hover:bg-red-600 dark:hover:text-white text-xs font-bold flex items-center gap-2 disabled:opacity-60">
+            <i class="fa-solid fa-rotate ${isScanningAll ? 'fa-spin' : ''}"></i>
+            ${isScanningAll ? 'Memeriksa...' : 'Jalankan Auto Verifikasi'}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderSearchBar(placeholder = 'Cari game, masalah, nama tutorial, kegunaan, atau kreator...') {
+      const filters = ['Semua', 'TikTok', 'Terverifikasi', 'Belum Diperiksa', 'Duplikat', 'Belum Ada Link'];
+      return `
+        <div class="space-y-3 mb-6">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" value="${escapeHtml(searchQuery)}" oninput="searchQuery = this.value; renderPage(true);" placeholder="${placeholder}"
+              class="w-full pl-11 pr-10 py-3 rounded-2xl bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border focus:outline-none focus:border-red-500 text-sm shadow-sm" />
+            ${searchQuery ? `<button onclick="searchQuery=''; renderPage();" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500 p-1"><i class="fa-solid fa-xmark"></i></button>` : ''}
+          </div>
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${filters.map(f => `
+              <button onclick="activeFilter='${f}'; renderPage();" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border ${
+                activeFilter === f
+                  ? 'bg-red-600 text-white border-red-600'
+                  : 'bg-white dark:bg-cyber-card text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-border hover:border-red-500'
+              }">${f}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. PAGE RENDERERS
+    // =========================================================================
+    function renderPage() {
+      const container = document.getElementById('app-content');
+      let html = '';
+
+      if (currentRoute === 'beranda') html = pageBeranda();
+      else if (currentRoute === 'mlbb') html = pageCategory('mlbb', 'Mobile Legends (MLBB)', 'Kumpulan 17 panduan pengamanan akun MLBB dengan identitas & auto verifikasi.', 'fa-shield-halved');
+      else if (currentRoute === 'ff') html = pageCategory('ff', 'Free Fire (FF / Epep)', 'Kumpulan 6 panduan bind akun, Family Link, anti HB, dan keamanan stok akun Free Fire.', 'fa-fire');
+      else if (currentRoute === 'roblox') html = pageCategory('roblox', 'Roblox', 'Kumpulan 3 tutorial pengamanan akun Roblox dengan deteksi link duplikat otomatis.', 'fa-cube');
+      else if (currentRoute === 'game-lainnya') html = pageGameLainnya();
+      else if (currentRoute === 'zannai') html = pageZannAI();
+      else if (currentRoute === 'pusat-keamanan') html = pagePusatKeamanan();
+      else if (currentRoute === 'cek-keamanan') html = pageCekKeamanan();
+      else if (currentRoute === 'admin') html = pageAdmin();
+      else if (currentRoute === 'tentang') html = pageTentang();
+
+      container.innerHTML = `<div class="animate-fade-up">${html}</div>`;
+      if (currentRoute === 'zannai') {
+        const chatBox = document.getElementById('zannai-chat-box');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    }
+
+    function pageBeranda() {
+      const all = getAllTutorials();
+      const latest = all.filter(t => t.isLatest).slice(0, 6);
+      const popular = all.filter(t => t.isPopular).slice(0, 4);
+      const checkState = getChecklistState();
+      const checkedCount = CHECKLIST_ITEMS.filter(i => checkState[i.id]).length;
+      const pct = Math.round((checkedCount / CHECKLIST_ITEMS.length) * 100);
+
+      return `
+        <!-- HERO BANNER -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#121217] via-[#1a0d12] to-[#080808] border border-red-500/30 p-6 sm:p-10 mb-6 text-white shadow-xl">
+          <div class="max-w-2xl relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/20 border border-red-500/40 text-red-400 text-xs font-bold mb-4">
+              <i class="fa-solid fa-shield-halved"></i> Platform Keamanan Akun Game #1
+            </div>
+            <h1 class="font-display font-black text-3xl sm:text-5xl tracking-tight leading-tight">
+              Amankan Akun Game Kamu Bersama <span class="text-red-500">ZannAmaninAkun</span>
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
+              Setiap tutorial dilengkapi identitas lengkap, deteksi link duplikat, kegunaan yang jelas, dan status pemeriksaan jujur. Tanpa meminta password atau OTP.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 mt-6">
+              <button onclick="navigate('zannai')" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-sm shadow-lg shadow-red-600/30 flex items-center gap-2">
+                <i class="fa-solid fa-robot"></i> Tanya ZannAI
+              </button>
+              <button onclick="navigate('cek-keamanan')" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm flex items-center gap-2">
+                <i class="fa-solid fa-list-check"></i> Cek Keamanan (${pct}%)
+              </button>
+            </div>
+          </div>
+        </section>
+
+        ${renderAutoVerifyToolbar()}
+        ${renderSearchBar()}
+
+        <!-- GAME CATEGORIES -->
+        <section class="mb-8">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-display font-bold text-xl flex items-center gap-2"><i class="fa-solid fa-gamepad text-red-500"></i> Kategori Game</h2>
+            <button onclick="navigate('game-lainnya')" class="text-xs font-bold text-red-500 hover:underline">Lihat Semua →</button>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            ${[
+              { id: 'mlbb', name: 'Mobile Legends', count: '17 Tutorial', icon: 'fa-shield-halved', color: 'from-blue-600 to-red-600' },
+              { id: 'ff', name: 'Free Fire (Epep)', count: '6 Tutorial', icon: 'fa-fire', color: 'from-orange-500 to-red-600' },
+              { id: 'roblox', name: 'Roblox', count: '3 Tutorial', icon: 'fa-cube', color: 'from-slate-700 to-red-600' },
+              { id: 'game-lainnya', name: 'Game Lainnya', count: 'Tanya ZannAI', icon: 'fa-robot', color: 'from-red-600 to-rose-700' },
+            ].map(g => `
+              <button onclick="navigate('${g.id}')" class="group text-left bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border hover:border-red-500 rounded-2xl p-4 shadow-sm transition-all">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${g.color} text-white flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                  <i class="fa-solid ${g.icon} text-lg"></i>
+                </div>
+                <h3 class="font-display font-bold text-sm sm:text-base">${g.name}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${g.count}</p>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- LATEST / SEARCH RESULTS -->
+        <section class="mb-8">
+          <h2 class="font-display font-bold text-xl mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-clock text-red-500"></i> ${searchQuery || activeFilter !== 'Semua' ? 'Hasil Pencarian Tutorial' : 'Tutorial Keamanan Terbaru'}
+          </h2>
+          ${(searchQuery || activeFilter !== 'Semua' ? filterTutorials(all) : latest).length > 0 ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${(searchQuery || activeFilter !== 'Semua' ? filterTutorials(all) : latest).map(renderTutorialCard).join('')}
+            </div>
+          ` : `
+            <div class="rounded-2xl border border-slate-200 dark:border-cyber-border bg-white dark:bg-cyber-card p-8 text-center">
+              <i class="fa-solid fa-magnifying-glass text-3xl text-slate-400 mb-2"></i>
+              <p class="font-bold">Tutorial belum ditemukan</p>
+              <p class="text-xs text-slate-500 mt-1 mb-4">Coba kata kunci lain atau tanyakan langsung ke ZannAI.</p>
+              <button onclick="navigate('zannai', searchQuery)" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Cari dengan ZannAI</button>
+            </div>
+          `}
+        </section>
+
+        <!-- POPULAR & STATUS LEGEND -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2">
+            <h2 class="font-display font-bold text-xl mb-4 flex items-center gap-2"><i class="fa-solid fa-fire text-red-500"></i> Tutorial Populer</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${popular.map(renderTutorialCard).join('')}
+            </div>
+          </div>
+          <div class="bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border rounded-2xl p-5 h-fit space-y-4">
+            <h3 class="font-display font-bold text-base flex items-center gap-2"><i class="fa-solid fa-circle-check text-red-500"></i> 4 Status Auto Verifikasi</h3>
+            <div class="space-y-3 text-xs">
+              <div>${statusBadge('TERVERIFIKASI')}<p class="text-slate-500 dark:text-slate-400 mt-1">Link dapat dibuka, identitas sumber diketahui, dan isi berhasil diperiksa.</p></div>
+              <div>${statusBadge('LINK AKTIF — ISI BELUM DIPERIKSA')}<p class="text-slate-500 dark:text-slate-400 mt-1">Format/domain TikTok valid, tetapi isi video belum dapat dipastikan dari browser.</p></div>
+              <div>${statusBadge('TIDAK SESUAI')}<p class="text-slate-500 dark:text-slate-400 mt-1">Isi tutorial tidak cocok dengan judul atau kategori.</p></div>
+              <div>${statusBadge('LINK TIDAK AKTIF')}<p class="text-slate-500 dark:text-slate-400 mt-1">Video dihapus, tidak tersedia, atau format link bermasalah.</p></div>
+              <div>${statusBadge('BELUM ADA LINK')}<p class="text-slate-500 dark:text-slate-400 mt-1">Menunggu tautan sumber yang valid.</p></div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function pageCategory(slug, title, subtitle, icon) {
+      const list = filterTutorials(getAllTutorials().filter(t => t.gameSlug === slug));
+      return `
+        <div class="mb-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/10 text-red-600 dark:text-red-400 text-xs font-bold mb-2">
+            <i class="fa-solid ${icon}"></i> Kategori Keamanan Game
+          </div>
+          <h1 class="font-display font-black text-2xl sm:text-4xl">${title}</h1>
+          <p class="text-slate-600 dark:text-slate-400 text-sm mt-1">${subtitle}</p>
+        </div>
+
+        ${renderAutoVerifyToolbar()}
+        ${renderSearchBar(`Cari tutorial ${title}...`)}
+
+        ${list.length > 0 ? `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${list.map(renderTutorialCard).join('')}
+          </div>
+        ` : `
+          <div class="rounded-2xl border border-slate-200 dark:border-cyber-border bg-white dark:bg-cyber-card p-8 text-center">
+            <p class="font-bold">Tidak ada tutorial yang cocok dengan filter.</p>
+            <button onclick="searchQuery=''; activeFilter='Semua'; renderPage();" class="mt-3 px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Reset Filter</button>
+          </div>
+        `}
+      `;
+    }
+
+    function pageGameLainnya() {
+      const customOthers = getAllTutorials().filter(t => t.gameSlug === 'other');
+      const games = [
+        { name: 'PUBG Mobile', desc: 'Panduan 2FA, bind email/nomor HP, dan pengeluaran perangkat asing.', prompt: 'Bagaimana cara mengamankan akun PUBG Mobile dari hack dan mengeluarkan perangkat asing?' },
+        { name: 'Genshin Impact', desc: 'Keamanan akun HoYoverse, email utama, dan pencegahan phishing.', prompt: 'Bagaimana cara mengamankan akun Genshin Impact dan akun HoYoverse?' },
+        { name: 'Minecraft', desc: 'Keamanan akun Microsoft/Mojang, Xbox 2FA, dan pemulihan akun.', prompt: 'Bagaimana cara mengamankan akun Minecraft Microsoft dengan 2FA?' },
+        { name: 'Game Lainnya', desc: 'Cari panduan keamanan untuk Valorant, Call of Duty, Steam, Epic Games, dll.', prompt: 'Bagaimana cara mengamankan akun game online secara umum dengan 2FA?' },
+      ];
+      return `
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 class="font-display font-black text-2xl sm:text-4xl">Game Lainnya</h1>
+            <p class="text-slate-600 dark:text-slate-400 text-sm mt-1">Untuk game yang belum memiliki daftar video kurasi, ZannAI siap membantu atau Admin dapat menambahkannya di Panel Admin.</p>
+          </div>
+          <button onclick="navigate('admin')" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-user-shield"></i> Kelola di Admin
+          </button>
+        </div>
+        ${customOthers.length > 0 ? `
+          <section class="mb-8">
+            <h2 class="font-display font-bold text-xl mb-3 flex items-center gap-2"><i class="fa-solid fa-plus-circle text-red-500"></i> Tutorial Game Tambahan (Admin)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${customOthers.map(renderTutorialCard).join('')}
+            </div>
+          </section>
+        ` : ''}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          ${games.map(g => `
+            <div class="bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border rounded-2xl p-5 flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-red-600/15 text-red-500 flex items-center justify-center"><i class="fa-solid fa-gamepad text-lg"></i></div>
+                <h3 class="font-display font-bold text-lg">${g.name}</h3>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${g.desc}</p>
+              <button onclick="navigate('zannai', '${g.prompt}')" class="mt-auto py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center justify-center gap-2">
+                <i class="fa-solid fa-robot"></i> Tanya ZannAI untuk ${g.name}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function pagePusatKeamanan() {
+      const guides = [
+        { icon: 'fa-envelope-shield', title: '1. Mengamankan Email Utama', body: 'Email utama adalah kunci semua akun game. Gunakan password berbeda dari game, aktifkan 2FA Google Authenticator, dan tambahkan email pemulihan.' },
+        { icon: 'fa-shield-keyhole', title: '2. Mengaktifkan Verifikasi Dua Langkah (2FA)', body: 'Aktifkan 2FA menggunakan aplikasi Authenticator (lebih aman daripada SMS) pada email, Moonton, Garena, Roblox, Microsoft, maupun HoYoverse.' },
+        { icon: 'fa-key', title: '3. Mengganti Kata Sandi Kuat', body: 'Gunakan minimal 12 karakter kombinasi huruf besar, kecil, angka, dan simbol. Jangan pakai tanggal lahir, nama game, atau password yang sama.' },
+        { icon: 'fa-mobile-screen', title: '4. Memeriksa Perangkat yang Login', body: 'Buka pengaturan keamanan akun game & Google Account secara berkala untuk mengecek daftar HP, lokasi, dan waktu login terakhir.' },
+        { icon: 'fa-right-from-bracket', title: '5. Mengeluarkan Perangkat Tidak Dikenal', body: 'Jika melihat perangkat asing, segera tekan "Log Out Semua Perangkat" lalu langsung ganti kata sandi.' },
+        { icon: 'fa-phone', title: '6. Mengamankan Nomor Telepon', body: 'Pastikan nomor HP yang tertaut masih aktif dan atas nama pribadi agar tidak hangus atau diambil alih pihak lain.' },
+        { icon: 'fa-fish', title: '7. Menghindari Phishing', body: 'Waspadai tautan "Diamond Gratis", "Robux Gratis", atau situs login tiruan. Selalu cek alamat domain resmi sebelum memasukkan data.' },
+        { icon: 'fa-comment-sms', title: '8. Menjaga Kode OTP', body: 'Kode OTP hanya untuk diri sendiri. Admin resmi game, teman, maupun jasa joki yang meminta OTP adalah indikasi penipuan.' },
+        { icon: 'fa-kit-medical', title: '9. Memulihkan Akun yang Diretas', body: 'Segera amankan email, kumpulkan bukti kepemilikan (riwayat top-up resmi, tanggal pembuatan akun, perangkat pertama), lalu ajukan formulir pemulihan.' },
+        { icon: 'fa-headset', title: '10. Dukungan Resmi Game', body: 'Hubungi hanya Customer Service resmi di dalam aplikasi: Moonton (MLBB), Garena Help Center (FF), Roblox Support, Krafton (PUBG Mobile), HoYoverse (Genshin), Microsoft/Mojang (Minecraft).' },
+      ];
+      return `
+        <div class="mb-6">
+          <h1 class="font-display font-black text-2xl sm:text-4xl">Pusat Keamanan</h1>
+          <p class="text-slate-600 dark:text-slate-400 text-sm mt-1">Panduan resmi dan fundamental untuk melindungi akun game Anda dari berbagai ancaman siber.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${guides.map(g => `
+            <div class="bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border rounded-2xl p-5 flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-red-600/15 text-red-500 flex items-center justify-center shrink-0">
+                <i class="fa-solid ${g.icon}"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-base">${g.title}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${g.body}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function pageCekKeamanan() {
+      const state = getChecklistState();
+      const checkedCount = CHECKLIST_ITEMS.filter(i => state[i.id]).length;
+      const pct = Math.round((checkedCount / CHECKLIST_ITEMS.length) * 100);
+
+      return `
+        <div class="max-w-3xl mx-auto">
+          <div class="mb-6">
+            <h1 class="font-display font-black text-2xl sm:text-4xl">Cek Keamanan Akun</h1>
+            <p class="text-slate-600 dark:text-slate-400 text-sm mt-1">Centang langkah keamanan yang sudah Anda lakukan. Progres tersimpan otomatis di perangkat Anda.</p>
+          </div>
+
+          <div class="bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border rounded-2xl p-5 mb-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-display font-bold text-sm">Kelengkapan Checklist</span>
+              <span class="font-display font-black text-2xl text-red-500">${pct}%</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-red-600 to-rose-500 transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+            <p class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-3 flex items-start gap-1.5">
+              <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+              <span>Persentase ini hanya menunjukkan kelengkapan checklist, bukan jaminan akun 100% aman.</span>
+            </p>
+          </div>
+
+          <div class="space-y-2.5 mb-5">
+            ${CHECKLIST_ITEMS.map(item => `
+              <button onclick="toggleChecklistItem('${item.id}')" class="w-full text-left p-4 rounded-2xl border flex items-start gap-3.5 transition-all ${
+                state[item.id]
+                  ? 'bg-emerald-500/10 border-emerald-500/40'
+                  : 'bg-white dark:bg-cyber-card border-slate-200 dark:border-cyber-border hover:border-red-500'
+              }">
+                <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5 border ${
+                  state[item.id] ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-400'
+                }">
+                  ${state[item.id] ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                </div>
+                <div>
+                  <span class="font-bold text-sm block ${state[item.id] ? 'line-through text-slate-500 dark:text-slate-400' : ''}">${item.label}</span>
+                  <span class="text-xs text-slate-500 dark:text-slate-400">${item.tip}</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="resetChecklist()" class="px-4 py-2.5 rounded-xl border border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white text-xs font-bold flex items-center gap-2">
+              <i class="fa-solid fa-rotate-left"></i> Reset Checklist
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function pageTentang() {
+      return `
+        <div class="max-w-3xl mx-auto space-y-5">
+          <div>
+            <h1 class="font-display font-black text-2xl sm:text-4xl">Tentang Kami & Privasi</h1>
+            <p class="text-slate-600 dark:text-slate-400 text-sm mt-1">Komitmen keamanan, kejujuran verifikasi, dan privasi ZannAmaninAkun.</p>
+          </div>
+
+          <div class="bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border rounded-2xl p-6 space-y-3">
+            <h2 class="font-display font-bold text-lg flex items-center gap-2"><i class="fa-solid fa-shield-halved text-red-500"></i> Prinsip Auto Verifikasi Jujur</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              ZannAmaninAkun tidak pernah mengarang nama kreator, isi video, ataupun mengklaim link terverifikasi jika pemeriksaan otomatis belum berhasil memastikan isinya. Jika kreator belum diketahui, sistem selalu menampilkan <strong>KREATOR BELUM DIKETAHUI</strong>.
+            </p>
+          </div>
+
+          <div class="bg-red-600/10 border border-red-500/30 rounded-2xl p-6 space-y-3">
+            <h2 class="font-display font-bold text-lg text-red-700 dark:text-red-400 flex items-center gap-2"><i class="fa-solid fa-lock"></i> Kebijakan Privasi Ketat</h2>
+            <p class="text-sm text-slate-800 dark:text-slate-200 font-semibold">ZannAmaninAkun TIDAK PERNAH meminta:</p>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <li><i class="fa-solid fa-xmark text-red-500 mr-2"></i>Password akun game</li>
+              <li><i class="fa-solid fa-xmark text-red-500 mr-2"></i>Password Gmail / Email</li>
+              <li><i class="fa-solid fa-xmark text-red-500 mr-2"></i>Kode OTP / Verifikasi</li>
+              <li><i class="fa-solid fa-xmark text-red-500 mr-2"></i>Kode pemulihan (Backup codes)</li>
+              <li><i class="fa-solid fa-xmark text-red-500 mr-2"></i>Cookie login (.ROBLOSECURITY dll.)</li>
+              <li><i class="fa-solid fa-xmark text-red-500 mr-2"></i>Token akses & informasi rahasia</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function pageAdmin() {
+      if (!isAdminAuthenticated) {
+        return `
+          <div class="max-w-md mx-auto bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border rounded-3xl p-6 shadow-xl">
+            <div class="w-12 h-12 rounded-2xl bg-red-600/15 text-red-500 flex items-center justify-center mb-4">
+              <i class="fa-solid fa-user-shield text-2xl"></i>
+            </div>
+            <h1 class="font-display font-black text-2xl">Login Admin Panel</h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 mb-4">
+              Masukkan password Admin untuk menambah game/link, mengisi <strong>ISI VIDEO</strong>, dan memverifikasi tutorial.
+            </p>
+            <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-700 dark:text-amber-300 mb-4">
+              <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+              <strong>Peringatan Keamanan:</strong> Autentikasi password di frontend-only browser bersifat lokal (<code>localStorage</code>), bukan keamanan server-side.
+            </div>
+            <form onsubmit="event.preventDefault(); loginAdmin(document.getElementById('admin-pw-input').value);" class="space-y-3">
+              <input id="admin-pw-input" type="password" required placeholder="Password Admin"
+                class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0E0E13] border border-slate-300 dark:border-cyber-border focus:outline-none focus:border-red-500 text-sm" />
+              <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-sm">
+                Masuk Mode Admin
+              </button>
+            </form>
+          </div>
+        `;
+      }
+
+      const editingItem = editingCustomId ? customTutorials.find(c => c.id === editingCustomId) : null;
+      const all = getAllTutorials();
+      const statusOptions = [
+        'TERVERIFIKASI',
+        'LINK AKTIF — ISI BELUM DIPERIKSA',
+        'LINK DUPLIKAT',
+        'LINK TIDAK AKTIF',
+        'BELUM ADA LINK'
+      ];
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-bold mb-1">
+                <i class="fa-solid fa-shield-check"></i> Mode Admin Aktif
+              </span>
+              <h1 class="font-display font-black text-2xl sm:text-4xl">Admin Panel — ZannAmaninAkun</h1>
+            </div>
+            <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl border border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white text-xs font-bold">
+              Keluar Admin
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300">
+            <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+            <strong>Catatan Keamanan Lokal:</strong> Sesi & data custom disimpan di <code>localStorage</code> browser ini (bukan keamanan server-side). Link custom otomatis masuk ke allowlist ZannAI.
+          </div>
+
+          <!-- Form Tambah / Edit Tutorial -->
+          <form id="admin-tutorial-form" onsubmit="saveCustomTutorialFromForm(event)" class="bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-lg">${editingItem ? 'Edit Tutorial Custom' : 'Tambah Tutorial & Game Baru'}</h2>
+              ${editingItem ? `<button type="button" onclick="cancelEditCustomTutorial()" class="text-xs text-slate-500 hover:text-red-500">Batal Edit</button>` : ''}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] font-bold uppercase text-slate-500 block mb-1">Nama Game</label>
+                <input id="admin-game" type="text" required list="game-suggestions" value="${escapeHtml(editingItem ? editingItem.game : '')}" placeholder="Contoh: PUBG Mobile, Mobile Legends, Honor of Kings"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0E0E13] border border-slate-300 dark:border-cyber-border text-sm" />
+                <datalist id="game-suggestions">
+                  <option value="Mobile Legends"></option>
+                  <option value="Free Fire"></option>
+                  <option value="Roblox"></option>
+                  <option value="PUBG Mobile"></option>
+                  <option value="Genshin Impact"></option>
+                  <option value="Minecraft"></option>
+                </datalist>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold uppercase text-slate-500 block mb-1">Judul Tutorial</label>
+                <input id="admin-title" type="text" required value="${escapeHtml(editingItem ? editingItem.title : '')}" placeholder="Judul panduan keamanan"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0E0E13] border border-slate-300 dark:border-cyber-border text-sm" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold uppercase text-slate-500 block mb-1">Link TikTok Asli</label>
+                <input id="admin-url" type="url" value="${escapeHtml(editingItem ? editingItem.url : '')}" placeholder="https://vt.tiktok.com/..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0E0E13] border border-slate-300 dark:border-cyber-border text-sm" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold uppercase text-slate-500 block mb-1">Status Verifikasi</label>
+                <select id="admin-status" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0E0E13] border border-slate-300 dark:border-cyber-border text-sm">
+                  ${statusOptions.map(opt => `<option value="${opt}" ${(editingItem && editingItem.defaultStatus === opt) ? 'selected' : ''}>${opt}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold uppercase text-slate-500 block mb-1">Nama Kreator (opsional)</label>
+                <input id="admin-creator" type="text" value="${escapeHtml(editingItem ? editingItem.creator : 'KREATOR BELUM DIKETAHUI')}"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0E0E13] border border-slate-300 dark:border-cyber-border text-sm" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold uppercase text-slate-500 block mb-1">Kegunaan</label>
+                <input id="admin-use" type="text" value="${escapeHtml(editingItem ? editingItem.useCategory : 'Mengamankan akun')}"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0E0E13] border border-slate-300 dark:border-cyber-border text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold uppercase text-slate-500 block mb-1">ISI VIDEO</label>
+              <textarea id="admin-video-content" rows="2" placeholder="Contoh: Cara amanin akun ...: https://vt.tiktok.com/..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0E0E13] border border-slate-300 dark:border-cyber-border text-sm">${escapeHtml(editingItem ? editingItem.videoContent : '')}</textarea>
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 text-white text-xs font-bold">
+              <i class="fa-solid fa-floppy-disk mr-1"></i> ${editingItem ? 'Simpan Perubahan' : 'Tambah & Sinkronkan ke ZannAI'}
+            </button>
+          </form>
+
+          <!-- Manajemen Verifikasi Semua Tutorial -->
+          <div class="bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border rounded-2xl p-5 space-y-3">
+            <h2 class="font-display font-bold text-lg">Verifikasi Manual & Daftar Tutorial (${all.length})</h2>
+            <div class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+              ${all.map(t => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0E0E13] border border-slate-200 dark:border-cyber-border flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+                  <div class="space-y-0.5 min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-bold text-red-500">${escapeHtml(t.game)}</span>
+                      ${t.isCustom ? '<span class="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-500 text-[10px] font-bold">CUSTOM</span>' : ''}
+                      ${statusBadge(t.status)}
+                    </div>
+                    <p class="font-bold text-slate-900 dark:text-white truncate">${escapeHtml(t.title)}</p>
+                    <p class="text-[11px] text-slate-500 truncate">ISI VIDEO: ${escapeHtml(t.videoContent)} • Cek: ${escapeHtml(formatTimestamp(t.lastChecked))}</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <select onchange="setManualTutorialStatus('${t.id}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-cyber-card border border-slate-300 dark:border-cyber-border text-[11px]">
+                      ${statusOptions.map(opt => `<option value="${opt}" ${t.status === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                    </select>
+                    <button type="button" onclick="verifySingleTutorial('${t.id}', true).then(() => renderPage())" class="px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-bold">Scan</button>
+                    ${t.isCustom ? `
+                      <button type="button" onclick="editCustomTutorial('${t.id}')" class="px-2.5 py-1.5 rounded-lg border border-blue-500/40 text-blue-500 text-[11px] font-bold">Edit</button>
+                      <button type="button" onclick="deleteCustomTutorial('${t.id}')" class="px-2.5 py-1.5 rounded-lg border border-red-500/40 text-red-500 text-[11px] font-bold">Hapus</button>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function formatSimpleMarkdown(text) {
+      return escapeHtml(text)
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>');
+    }
+
+    function clearZannAI() {
+      zannAIMessages = [zannAIMessages[0]];
+      renderPage();
+    }
+
+    function pageZannAI() {
+      const quickPrompts = [
+        'Bagaimana cara mengamankan akun MLBB?',
+        'Bagaimana cara mengamankan akun FF?',
+        'Bagaimana cara mengamankan akun Roblox?',
+        'Bagaimana cara logout perangkat asing?',
+        'Bagaimana cara mengaktifkan 2FA?',
+        'Lakukan apa jika akun terkena hack?'
+      ];
+
+      return `
+        <div class="max-w-4xl mx-auto space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/10 text-red-600 dark:text-red-400 text-xs font-bold mb-1">
+                <i class="fa-solid fa-robot"></i> Asisten Keamanan Akun Game
+              </div>
+              <h1 class="font-display font-black text-2xl sm:text-4xl">ZannAI</h1>
+              <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-sm mt-1">
+                Cari panduan keamanan akun dari database kurasi. URL di luar database otomatis diblokir untuk mencegah link palsu.
+              </p>
+            </div>
+            <button type="button" onclick="clearZannAI()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-cyber-border hover:border-red-500 text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-trash-can"></i> Bersihkan Chat
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${quickPrompts.map(q => `
+              <button type="button" onclick="sendZannAI('${escapeHtml(q)}')" class="px-3 py-1.5 rounded-full bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border hover:border-red-500 text-xs font-semibold whitespace-nowrap">
+                ${escapeHtml(q)}
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="zannai-chat-box" class="bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border rounded-3xl p-4 sm:p-5 h-[52vh] min-h-[340px] overflow-y-auto space-y-4 shadow-sm">
+            ${zannAIMessages.map(msg => `
+              <div class="flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[92%] sm:max-w-[82%] space-y-3">
+                  <div class="px-4 py-3 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
+                    msg.role === 'user'
+                      ? 'bg-gradient-to-r from-red-600 to-rose-600 text-white rounded-br-md'
+                      : 'bg-slate-100 dark:bg-[#0E0E13] border border-slate-200 dark:border-cyber-border text-slate-800 dark:text-slate-100 rounded-bl-md'
+                  }">${formatSimpleMarkdown(msg.text)}</div>
+                  ${msg.recommended && msg.recommended.length > 0 ? `
+                    <div class="grid grid-cols-1 gap-3 pt-1">
+                      ${msg.recommended.map(renderTutorialCard).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+            ${zannAILoading ? `
+              <div class="flex justify-start">
+                <div class="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-[#0E0E13] border border-slate-200 dark:border-cyber-border text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                  <i class="fa-solid fa-circle-notch fa-spin text-red-500"></i> ZannAI sedang memeriksa database...
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <form onsubmit="event.preventDefault(); const inp = document.getElementById('zannai-input'); const val = inp.value.trim(); if (val && !zannAILoading) { inp.value = ''; sendZannAI(val); }" class="flex items-center gap-2">
+            <input id="zannai-input" type="text" placeholder="Tanyakan cara mengamankan akun MLBB, FF, Roblox, PUBG, Genshin, Minecraft..."
+              class="flex-1 px-4 py-3 rounded-2xl bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border focus:outline-none focus:border-red-500 text-sm shadow-sm" />
+            <button type="submit" ${zannAILoading ? 'disabled' : ''} class="px-5 py-3 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-sm flex items-center gap-2 disabled:opacity-60">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span class="hidden sm:inline">Kirim</span>
+            </button>
+          </form>
+
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-halved text-red-500"></i>
+            Jangan pernah menuliskan password, OTP, atau email pribadi Anda di kolom chat ZannAI.
+          </p>
+        </div>
+      `;
+    }
+
+    function findMatchingTutorials(query) {
+      const q = query.toLowerCase();
+      const all = getAllTutorials();
+      let matches = [];
+      if (q.includes('ml') || q.includes('mobile legend') || q.includes('moonton') || q.includes('kgm')) {
+        matches = all.filter(t => t.gameSlug === 'mlbb');
+      } else if (q.includes('ff') || q.includes('free fire') || q.includes('epep') || q.includes('rebind')) {
+        matches = all.filter(t => t.gameSlug === 'ff');
+      } else if (q.includes('roblox')) {
+        matches = all.filter(t => t.gameSlug === 'roblox');
+      } else if (q.includes('hack') || q.includes('logout') || q.includes('perangkat asing')) {
+        matches = all.filter(t => t.id === 'ml-7' || t.id === 'ml-17' || t.id === 'ff-5' || t.id === 'rbx-1');
+      } else {
+        matches = all.filter(t =>
+          t.game.toLowerCase().includes(q) ||
+          t.title.toLowerCase().includes(q) ||
+          t.videoContent.toLowerCase().includes(q)
+        );
+      }
+      return matches.slice(0, 3);
+    }
+
+    // Honest notice helper when external live TikTok search is unavailable in-browser
+    function buildLiveSearchNotice(recommendedCount) {
+      const baseNotice = 'LINK BELUM TERVERIFIKASI — PENCARIAN LIVE TIKTOK TIDAK TERSEDIA DI BROWSER. ZannAI hanya menampilkan URL yang berasal dari database kurasi ZannAmaninAkun dan memblokir URL TikTok baru yang belum diverifikasi.';
+      if (recommendedCount === 0) {
+        return `MAAF, TUTORIAL BELUM DITEMUKAN di database ZannAmaninAkun. Silakan coba kata kunci lain (MLBB, Free Fire, atau Roblox).\n\n${baseNotice}`;
+      }
+      return baseNotice;
+    }
+
+    async function sendZannAI(userText) {
+      zannAIMessages.push({ role: 'user', text: userText });
+      zannAILoading = true;
+      renderPage();
+
+      const forbidden = ['cara hack akun', 'phishing', 'curi otp', 'bypass keamanan', 'ambil alih akun orang', 'hack akun orang'];
+      const lower = userText.toLowerCase();
+      if (forbidden.some(w => lower.includes(w))) {
+        zannAIMessages.push({
+          role: 'assistant',
+          text: 'Maaf, saya **menolak** permintaan yang berkaitan dengan peretasan akun orang lain, phishing, pencurian OTP, atau bypass keamanan. ZannAmaninAkun hanya menyediakan panduan resmi untuk **melindungi akun milik Anda sendiri**.',
+          recommended: []
+        });
+        zannAILoading = false;
+        renderPage();
+        return;
+      }
+
+      const recommended = findMatchingTutorials(userText);
+      const liveSearchNotice = buildLiveSearchNotice(recommended.length);
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const systemPrompt = `Anda adalah ZannAI, asisten keamanan akun game resmi dari platform ZannAmaninAkun (Bahasa Indonesia).
+Aturan ketat:
+1. Prioritaskan tutorial yang sudah ada di database ZannAmaninAkun terlebih dahulu.
+2. Berikan panduan langkah demi langkah yang jelas, praktis, dan ramah pemula.
+3. Jelaskan kegunaan keamanan secara jujur; jangan pernah menyatakan akun 100% kebal.
+4. Bedakan panduan resmi (developer game) dari tutorial komunitas.
+5. DILARANG mengarang URL TikTok, judul video, atau nama kreator. Jika kreator belum diketahui, tulis "KREATOR BELUM DIKETAHUI".
+6. Jangan pernah memberi status TERVERIFIKASI pada video yang belum diperiksa.
+7. Tolak permintaan hacking, phishing, pencurian OTP, atau bypass keamanan.`;
+
+        const payload = {
+          contents: [{ parts: [{ text: userText }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        };
+
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (reply) {
+          const safeReply = sanitizeZannAIUrls(reply);
+          zannAIMessages.push({
+            role: 'assistant',
+            text: `${safeReply}\n\n*${liveSearchNotice}*`,
+            recommended
+          });
+        } else {
+          throw new Error('Empty AI response');
+        }
+      } catch (e) {
+        let fallbackText = 'Saat ini koneksi langsung ke API ZannAI belum tersedia, namun berikut langkah keamanan resmi yang dapat Anda lakukan:\n\n1. **Amankan email utama** dan aktifkan 2FA.\n2. **Ganti password** dengan kombinasi kuat (min. 12 karakter).\n3. **Logout perangkat asing** melalui pengaturan keamanan resmi game.\n4. **Jangan pernah membagikan OTP** kepada siapapun.';
+        fallbackText += `\n\n*${liveSearchNotice}*`;
+        zannAIMessages.push({ role: 'assistant', text: fallbackText, recommended });
+      } finally {
+        zannAILoading = false;
+        renderPage();
+      }
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('load', () => {
+      loadVerificationCache();
+      initTheme();
+      renderNavs();
+      renderPage();
+
+      const loader = document.getElementById('loading-screen');
+      setTimeout(() => {
+        loader.style.opacity = '0';
+        setTimeout(() => loader.remove(), 500);
+      }, 650);
+    });
+  </script>
+</body>
+</html>
